@@ -20,6 +20,21 @@
   }
 }
 
+@keyframes telebirr-marquee {
+  0% {
+    transform: translateX(60%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-telebirr-marquee {
+  display: inline-block;
+  white-space: nowrap;
+  animation: telebirr-marquee 12s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

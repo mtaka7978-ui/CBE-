@@ -86,3 +86,45 @@ export function buildCbeSmsText(params: {
     `Thanks for Banking with CBE.\n${receiptUrl}  for feedback:\n${feedbackUrl}`
   );
 }
+
+export function generateTelebirrReference(): string {
+  const chars = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let suffix = '';
+  for (let i = 0; i < 8; i++) {
+    suffix += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `CK${suffix}`;
+}
+
+export function buildTelebirrSmsText(params: {
+  holderName: string;
+  senderPhone: string;
+  amountEtb: number;
+  feeEtb: number;
+  currentBalanceEtb: number;
+  reference: string;
+  timestamp: string;
+  direction?: 'debit' | 'credit';
+  counterparty?: string;
+}): string {
+  const formattedAmount = formatCbeAmount(params.amountEtb);
+  const formattedBalance = formatCbeAmount(params.currentBalanceEtb);
+  const formattedFee = params.feeEtb.toFixed(2);
+
+  if (params.direction === 'credit') {
+    return (
+      `Dear ${params.holderName}, You have received ETB ${formattedAmount}` +
+      `${params.counterparty ? ` from ${params.counterparty}` : ''} on ${params.timestamp}. ` +
+      `Your current telebirr account balance is ETB ${formattedBalance}. ` +
+      `Transaction number is ${params.reference}. Thank you for using telebirr!`
+    );
+  }
+
+  return (
+    `Dear ${params.holderName}, You have received ETB ${formattedAmount} ` +
+    `from Webalem Tasfaye (${params.senderPhone}) on ${params.timestamp}. ` +
+    `Service fee: ETB ${formattedFee}. ` +
+    `Your current telebirr account balance is ETB ${formattedBalance}. ` +
+    `Transaction number is ${params.reference}. Thank you for using telebirr!`
+  );
+}

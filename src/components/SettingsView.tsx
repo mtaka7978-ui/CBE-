@@ -1,29 +1,145 @@
-import React from 'react';
-import { Globe, RotateCcw, ShieldCheck } from 'lucide-react';
-import { Language, UserSettings } from '../types/banking';
+import React, { useEffect, useState } from 'react';
+import { Check, Globe, RotateCcw, ShieldCheck, UserPen } from 'lucide-react';
+import { BankAccount, Language, UserSettings } from '../types/banking';
 import { TranslationStrings } from '../data/translations';
 import { formatEtb } from '../utils/formatters';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsViewProps {
+  account: BankAccount;
   language: Language;
   t: TranslationStrings;
   settings: UserSettings;
   onChangeLanguage: (lang: Language) => void;
+  onUpdateAccount: (patch: Partial<BankAccount>) => void;
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
   onResetDemo: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
+  account,
   language,
   t,
   settings,
   onChangeLanguage,
+  onUpdateAccount,
   onUpdateSettings,
   onResetDemo,
 }) => {
+  const [holderName, setHolderName] = useState(account.holderName);
+  const [holderNameAm, setHolderNameAm] = useState(account.holderNameAm);
+  const [accountNumber, setAccountNumber] = useState(account.fullNumber);
+  const [branch, setBranch] = useState(account.branch);
+  const [savedOwner, setSavedOwner] = useState(false);
+
+  useEffect(() => {
+    setHolderName(account.holderName);
+    setHolderNameAm(account.holderNameAm);
+    setAccountNumber(account.fullNumber);
+    setBranch(account.branch);
+  }, [account.holderName, account.holderNameAm, account.fullNumber, account.branch]);
+
+  const handleSaveOwner = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = holderName.trim() || account.holderName;
+    const cleanNameAm = holderNameAm.trim() || cleanName;
+    const cleanNum = accountNumber.replace(/\s+/g, '') || account.fullNumber;
+    const tail = cleanNum.slice(-4) || '3347';
+    const firstDigit = cleanNum.charAt(0) || '1';
+    const cleanBranch = branch.trim() || account.branch;
+
+    onUpdateAccount({
+      holderName: cleanName,
+      holderNameAm: cleanNameAm,
+      fullNumber: cleanNum,
+      maskedNumber: `${firstDigit} **** ${tail}`,
+      branch: cleanBranch,
+    });
+    setSavedOwner(true);
+    setTimeout(() => setSavedOwner(false), 1800);
+  };
+
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* Editable Account Owner Profile */}
+      <div className="lg:col-span-12 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <UserPen className="h-5 w-5 text-[#4A148C]" />
+            <h3 className="text-base font-semibold text-slate-900">
+              {language === 'am' ? 'የሂሳብ ባለቤት መረጃ አርትዕ' : 'Account Owner Profile'}
+            </h3>
+          </div>
+          {savedOwner && (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+              <Check className="h-3.5 w-3.5" />
+              {language === 'am' ? 'ተቀምጧል' : 'Saved'}
+            </span>
+          )}
+        </div>
+
+        <form onSubmit={handleSaveOwner} className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-600">
+              {language === 'am' ? 'የባለቤት ስም (English)' : 'Owner Full Name'}
+            </label>
+            <input
+              type="text"
+              value={holderName}
+              onChange={(e) => setHolderName(e.target.value)}
+              required
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-[#F6F5FA] px-3.5 text-sm font-medium text-slate-900 focus:border-[#4A148C] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-600">
+              {language === 'am' ? 'የባለቤት ስም (አማርኛ)' : 'Amharic Name (Optional)'}
+            </label>
+            <input
+              type="text"
+              value={holderNameAm}
+              onChange={(e) => setHolderNameAm(e.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-[#F6F5FA] px-3.5 text-sm font-medium text-slate-900 focus:border-[#4A148C] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-600">
+              {t.accountNumber}
+            </label>
+            <input
+              type="text"
+              value={accountNumber}
+              onChange={(e) => setAccountNumber(e.target.value)}
+              required
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-[#F6F5FA] px-3.5 font-mono-nums text-sm font-medium text-slate-900 focus:border-[#4A148C] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-slate-600">
+              {t.branchName}
+            </label>
+            <input
+              type="text"
+              value={branch}
+              onChange={(e) => setBranch(e.target.value)}
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-[#F6F5FA] px-3.5 text-sm text-slate-900 focus:border-[#4A148C] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div className="sm:col-span-2 lg:col-span-4 flex justify-end pt-1">
+            <button
+              type="submit"
+              className="min-h-[44px] rounded-xl bg-[#4A148C] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3B0F70]"
+            >
+              {language === 'am' ? 'የባለቤት መረጃ አስቀምጥ' : 'Save Account Owner'}
+            </button>
+          </div>
+        </form>
+      </div>
+
       <div className="lg:col-span-6 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
         <div className="flex items-center gap-2.5">
           <Globe className="h-5 w-5 text-[#4A148C]" />

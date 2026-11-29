@@ -2,6 +2,8 @@ import { BankAccount, NotificationItem, QuickContact, Transaction, UserSettings 
 
 export const INITIAL_ACCOUNT: BankAccount = {
   id: 'acc-saving-1',
+  holderName: 'Teka Wondimu Kerkela',
+  holderNameAm: 'ተካ ወንድሙ ከርከላ',
   type: 'Saving Account',
   typeAm: 'የቁጠባ ሂሳብ',
   maskedNumber: '1 **** 3347',
@@ -16,6 +18,22 @@ export const INITIAL_ACCOUNT: BankAccount = {
 
 export const INITIAL_TRANSACTIONS: Transaction[] = [
   {
+    id: 'tx-100',
+    reference: 'FT263334W95Y',
+    title: 'Transfer to Rahel Asefa Teka',
+    titleAm: 'ለራሄል አሰፋ ተካ የተላከ',
+    counterparty: 'Rahel Asefa Teka',
+    accountOrPhone: '1000412093957',
+    category: 'transfer',
+    direction: 'debit',
+    amountEtb: 25.0,
+    feeEtb: 0.61,
+    timestamp: 'Nov 28, 2026 08:51 PM',
+    note: 'MB Transfer',
+    recipientPhone: '+251 911 204 511',
+    status: 'Completed',
+  },
+  {
     id: 'tx-101',
     reference: 'FT2611230894',
     title: 'Tomoca Coffee Roasters',
@@ -26,7 +44,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     direction: 'debit',
     amountEtb: 245.0,
     feeEtb: 0,
-    timestamp: 'Today, 09:42',
+    timestamp: 'Nov 28, 2026 09:42 AM',
     note: 'Morning macchiato & beans',
     status: 'Completed',
   },
@@ -41,7 +59,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     direction: 'credit',
     amountEtb: 18500.0,
     feeEtb: 0,
-    timestamp: 'Yesterday, 17:15',
+    timestamp: 'Nov 27, 2026 05:15 PM',
     note: 'Hidar Payroll',
     status: 'Completed',
   },

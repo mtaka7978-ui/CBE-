@@ -12,6 +12,7 @@ import {
   Home,
   Landmark,
   LayoutGrid,
+  Pencil,
   Phone,
   RefreshCw,
   Search,
@@ -68,6 +69,14 @@ function loadInitialState(): PersistedState {
         const mergedAccount: BankAccount = {
           ...INITIAL_ACCOUNT,
           ...parsed.account,
+          holderName:
+            typeof parsed.account.holderName === 'string' && parsed.account.holderName.trim()
+              ? parsed.account.holderName
+              : INITIAL_ACCOUNT.holderName,
+          holderNameAm:
+            typeof parsed.account.holderNameAm === 'string' && parsed.account.holderNameAm.trim()
+              ? parsed.account.holderNameAm
+              : INITIAL_ACCOUNT.holderNameAm,
           fullNumber:
             typeof parsed.account.fullNumber === 'string' && parsed.account.fullNumber
               ? parsed.account.fullNumber
@@ -251,7 +260,7 @@ export default function App() {
     };
 
     const smsHolderName =
-      payload.direction === 'debit' ? payload.counterparty : 'Webalem Tasfaye';
+      payload.direction === 'debit' ? payload.counterparty : account.holderName;
     const smsBalanceEtb = payload.recipientBalanceEtb ?? newBalance;
 
     const smsMessage = buildCbeSmsText({
@@ -296,6 +305,11 @@ export default function App() {
         ? { ...prev, transaction: { ...prev.transaction, ...patch } }
         : prev
     );
+  };
+
+  const handleUpdateAccount = (patch: Partial<BankAccount>) => {
+    setAccount((prev) => ({ ...prev, ...patch }));
+    showToast(language === 'am' ? 'የሂሳብ ባለቤት መረጃ ተቀምጧል' : 'Account owner updated');
   };
 
   const handleUpdateSettings = (patch: Partial<UserSettings>) => {
@@ -358,6 +372,10 @@ export default function App() {
     },
   ];
 
+  const displayFirstName =
+    (language === 'am' ? account.holderNameAm : account.holderName).trim().split(/\s+/)[0] ||
+    (language === 'am' ? 'ውባለም' : 'Webalem');
+
   return (
     <div className="relative min-h-screen bg-[#ECEEF2] pb-36 md:pb-12 text-slate-900">
       {/* Curved Deep Purple Top Backdrop */}
@@ -395,14 +413,20 @@ export default function App() {
 
             <div className="min-w-0">
               {activeTab === 'home' ? (
-                <>
+                <button
+                  type="button"
+                  onClick={() => setModal({ type: 'accountDetails' })}
+                  title={language === 'am' ? 'የሂሳብ ባለቤት አርትዕ' : 'Edit account owner'}
+                  className="group text-left rounded-lg px-1 -mx-1 py-0.5 hover:bg-white/10 transition-colors"
+                >
                   <p className="text-xs font-medium text-white/75 leading-none">
                     {language === 'am' ? 'ሰላም,' : 'Hello,'}
                   </p>
-                  <h1 className="mt-0.5 truncate text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
-                    {language === 'am' ? 'ውባለም' : 'Webalem'}
+                  <h1 className="mt-0.5 flex items-center gap-1.5 truncate text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+                    <span className="truncate">{displayFirstName}</span>
+                    <Pencil className="h-3 w-3 shrink-0 text-white/65 opacity-80 group-hover:opacity-100" />
                   </h1>
-                </>
+                </button>
               ) : (
                 <h1 className="truncate text-lg font-bold tracking-tight text-white">
                   {pageTitleMap[activeTab]}
@@ -952,10 +976,12 @@ export default function App() {
 
         {activeTab === 'settings' && (
           <SettingsView
+            account={account}
             language={language}
             t={t}
             settings={settings}
             onChangeLanguage={setLanguage}
+            onUpdateAccount={handleUpdateAccount}
             onUpdateSettings={handleUpdateSettings}
             onResetDemo={handleResetDemo}
           />
@@ -1152,6 +1178,7 @@ export default function App() {
         onClose={() => setModal(null)}
         onExecuteTransaction={handleExecuteTransaction}
         onUpdateTransactionSms={handleUpdateTransactionSms}
+        onUpdateAccount={handleUpdateAccount}
         onSelectTransaction={(tx) => setModal({ type: 'receipt', transaction: tx })}
         onOpenService={handleOpenService}
         onMarkAllRead={() =>

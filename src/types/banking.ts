@@ -1,5 +1,7 @@
 export type Language = 'en' | 'am';
 
+export type AppPlatform = 'telebirr' | 'cbe';
+
 export type NavTab = 'home' | 'history' | 'qr' | 'settings';
 
 export type ServiceId =
@@ -11,6 +13,31 @@ export type ServiceId =
   | 'merchant'
   | 'cashout'
   | 'loan';
+
+export type TelebirrServiceId =
+  | 'send'
+  | 'bank'
+  | 'airtime'
+  | 'merchant'
+  | 'bills'
+  | 'cashin'
+  | 'cashout'
+  | 'sanduq'
+  | 'zemen'
+  | 'fayda';
+
+export interface TelebirrWallet {
+  holderName: string;
+  holderNameAm: string;
+  phone: string;
+  balanceEtb: number;
+  endekiseEtb: number;
+  sanduqEtb: number;
+  rewardPoints: number;
+  kycLevel: string;
+  faydaLinked?: boolean;
+  faydaNumber?: string;
+}
 
 export type ModalContext =
   | {
@@ -49,6 +76,8 @@ export interface Transaction {
 
 export interface BankAccount {
   id: string;
+  holderName: string;
+  holderNameAm: string;
   type: string;
   typeAm: string;
   maskedNumber: string;

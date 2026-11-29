@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   MessageSquare,
+  Pencil,
   ReceiptText,
   Scan,
   Send,
@@ -56,6 +57,7 @@ interface ServiceModalProps {
     txId: string,
     patch: { recipientPhone?: string; recipientBalanceEtb?: number }
   ) => void;
+  onUpdateAccount?: (patch: Partial<BankAccount>) => void;
   onSelectTransaction: (tx: Transaction) => void;
   onOpenService: (
     serviceId: ServiceId,
@@ -77,6 +79,7 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
   onClose,
   onExecuteTransaction,
   onUpdateTransactionSms,
+  onUpdateAccount,
   onSelectTransaction,
   onOpenService,
   onMarkAllRead,
@@ -103,6 +106,13 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
   const [receiptSmsBalance, setReceiptSmsBalance] = useState('');
   const [showReceiptSms, setShowReceiptSms] = useState(false);
   const [receiptFeedback, setReceiptFeedback] = useState<string | null>(null);
+  const [isEditingOwner, setIsEditingOwner] = useState(false);
+  const [ownerNameInput, setOwnerNameInput] = useState(account.holderName);
+  const [ownerNameAmInput, setOwnerNameAmInput] = useState(account.holderNameAm);
+  const [ownerAccountInput, setOwnerAccountInput] = useState(account.fullNumber);
+  const [ownerBranchInput, setOwnerBranchInput] = useState(account.branch);
+
+  const ownerName = account.holderName || 'Webalem Tasfaye';
 
   const modalKey =
     modal?.type === 'receipt'
@@ -118,6 +128,13 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
     setShowReceiptSms(false);
     setSmsCopied(false);
     setReceiptFeedback(null);
+    setIsEditingOwner(false);
+    if (modal?.type === 'accountDetails') {
+      setOwnerNameInput(account.holderName);
+      setOwnerNameAmInput(account.holderNameAm);
+      setOwnerAccountInput(account.fullNumber);
+      setOwnerBranchInput(account.branch);
+    }
     if (modal?.type === 'receipt') {
       setReceiptSmsPhone(modal.transaction.recipientPhone ?? '');
       const initialBal =
@@ -180,12 +197,12 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
   const handleDownloadReceipt = (tx: Transaction) => {
     const fromText =
       tx.direction === 'debit'
-        ? `Webalem Tasfaye (${account.fullNumber})`
+        ? `${ownerName} (${account.fullNumber})`
         : `${tx.counterparty} (${tx.accountOrPhone})`;
     const toText =
       tx.direction === 'debit'
         ? `${tx.counterparty} (${tx.accountOrPhone})`
-        : `Webalem Tasfaye (${account.fullNumber})`;
+        : `${ownerName} (${account.fullNumber})`;
 
     const content = [
       'CBE BANK MOBILE BANKING RECEIPT',
@@ -347,15 +364,15 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
               { text: 'ETB ', bold: false },
               { text: safeAmount.toFixed(2), bold: true },
               { text: ' has been debited from ', bold: false },
-              { text: 'Webalem Tasfaye', bold: true },
+              { text: ownerName, bold: true },
               { text: ` ETB-${senderTail} for `, bold: false },
               { text: tx.counterparty, bold: true },
               { text: ` ETB-${recipientDigits} on `, bold: false },
               { text: tx.timestamp, bold: true },
               { text: ' with transaction ID: ', bold: false },
-              { text: `${tx.reference}.`, bold: true },
+              { text: tx.reference, bold: true },
               {
-                text: ` Reason: ${reasonText} Total Amount Debited: ETB${totalAmount.toFixed(2)} with Service Charge of ETB${fees.serviceCharge.toFixed(2)}, VAT (15%) of ETB${fees.vat.toFixed(2)} and Disaster Recovery (5%) of ETB${fees.disasterRecovery.toFixed(2)}.`,
+                text: `. Reason: ${reasonText} Total Amount Debited: ETB${totalAmount.toFixed(2)} with Service Charge of ETB${fees.serviceCharge.toFixed(2)}, VAT (15%) of ETB${fees.vat.toFixed(2)} and Disaster Recovery (5%) of ETB${fees.disasterRecovery.toFixed(2)}.`,
                 bold: false,
               },
             ]
@@ -363,15 +380,15 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
               { text: 'ETB ', bold: false },
               { text: safeAmount.toFixed(2), bold: true },
               { text: ' has been credited to ', bold: false },
-              { text: 'Webalem Tasfaye', bold: true },
+              { text: ownerName, bold: true },
               { text: ` ETB-${senderTail} from `, bold: false },
               { text: tx.counterparty, bold: true },
               { text: ' on ', bold: false },
               { text: tx.timestamp, bold: true },
               { text: ' with transaction ID: ', bold: false },
-              { text: `${tx.reference}.`, bold: true },
+              { text: tx.reference, bold: true },
               {
-                text: ` Reason: ${reasonText} Total Amount Credited: ETB${safeAmount.toFixed(2)}.`,
+                text: `. Reason: ${reasonText} Total Amount Credited: ETB${safeAmount.toFixed(2)}.`,
                 bold: false,
               },
             ];
@@ -425,8 +442,8 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
       const textStartY = 800;
       const textEndY = textStartY + Math.max(lines.length - 1, 0) * lineHeight;
       const qrBoxSize = 380;
-      const qrY = Math.max(textEndY + 22, 1362);
-      const cardHeight = Math.max(qrY + qrBoxSize + 180 - cardY, 1287);
+      const qrY = Math.max(textEndY + 34, 1358);
+      const cardHeight = Math.max(qrY + qrBoxSize + 172 - cardY, 1280);
 
       // Soft shadowed Gray Summary Card (#F2F2F2 matching reference)
       ctx.save();
@@ -752,42 +769,162 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
           </>
         )}
 
-        {/* Account Details */}
+        {/* Account Details (With Editable Account Owner) */}
         {modal.type === 'accountDetails' && (
           <div className="mt-5 space-y-4">
-            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200/80 px-4">
-              <div className="flex items-center justify-between py-3.5 text-sm">
-                <span className="text-slate-500">{t.accountHolder}</span>
-                <span className="font-semibold text-slate-900">Webalem Tasfaye</span>
-              </div>
-              <div className="flex items-center justify-between py-3.5 text-sm">
-                <span className="text-slate-500">{t.accountNumber}</span>
-                <span className="font-mono-nums font-semibold text-slate-900">{account.fullNumber}</span>
-              </div>
-              <div className="flex items-center justify-between py-3.5 text-sm">
-                <span className="text-slate-500">IBAN</span>
-                <span className="font-mono-nums text-xs font-medium text-slate-800">{account.iban}</span>
-              </div>
-              <div className="flex items-center justify-between py-3.5 text-sm">
-                <span className="text-slate-500">{t.branchName}</span>
-                <span className="text-right font-medium text-slate-800">
-                  {language === 'am' ? account.branchAm : account.branch}
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-3.5 text-sm">
-                <span className="text-slate-500">{t.interestRate}</span>
-                <span className="font-mono-nums font-semibold text-emerald-700">{account.interestRate}</span>
-              </div>
-            </div>
+            {isEditingOwner ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const cleanName = ownerNameInput.trim() || ownerName;
+                  const cleanNameAm = ownerNameAmInput.trim() || cleanName;
+                  const cleanNum = ownerAccountInput.replace(/\s+/g, '') || account.fullNumber;
+                  const tail = cleanNum.slice(-4) || '3347';
+                  const firstDigit = cleanNum.charAt(0) || '1';
+                  const cleanBranch = ownerBranchInput.trim() || account.branch;
+                  onUpdateAccount?.({
+                    holderName: cleanName,
+                    holderNameAm: cleanNameAm,
+                    fullNumber: cleanNum,
+                    maskedNumber: `${firstDigit} **** ${tail}`,
+                    branch: cleanBranch,
+                  });
+                  setIsEditingOwner(false);
+                }}
+                className="space-y-3"
+              >
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">
+                    {language === 'am' ? 'የሂሳብ ባለቤት ስም (English)' : 'Account Owner Full Name'}
+                  </label>
+                  <input
+                    type="text"
+                    value={ownerNameInput}
+                    onChange={(e) => setOwnerNameInput(e.target.value)}
+                    required
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-[#F6F5FA] px-3.5 text-sm font-semibold text-slate-900 focus:border-[#4A148C] focus:bg-white focus:outline-none"
+                  />
+                </div>
 
-            <button
-              type="button"
-              onClick={handleCopyAccount}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#4A148C] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#3B0F70]"
-            >
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              <span>{copied ? t.copied : t.copyNumber}</span>
-            </button>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">
+                    {language === 'am' ? 'የባለቤት ስም (አማርኛ)' : 'Owner Amharic Name (Optional)'}
+                  </label>
+                  <input
+                    type="text"
+                    value={ownerNameAmInput}
+                    onChange={(e) => setOwnerNameAmInput(e.target.value)}
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-[#F6F5FA] px-3.5 text-sm text-slate-900 focus:border-[#4A148C] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">
+                    {t.accountNumber}
+                  </label>
+                  <input
+                    type="text"
+                    value={ownerAccountInput}
+                    onChange={(e) => setOwnerAccountInput(e.target.value)}
+                    required
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-[#F6F5FA] px-3.5 font-mono-nums text-sm text-slate-900 focus:border-[#4A148C] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">
+                    {t.branchName}
+                  </label>
+                  <input
+                    type="text"
+                    value={ownerBranchInput}
+                    onChange={(e) => setOwnerBranchInput(e.target.value)}
+                    className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-200 bg-[#F6F5FA] px-3.5 text-sm text-slate-900 focus:border-[#4A148C] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingOwner(false)}
+                    className="min-h-[44px] rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    {language === 'am' ? 'ተወው' : 'Cancel'}
+                  </button>
+                  <button
+                    type="submit"
+                    className="min-h-[44px] rounded-xl bg-[#4A148C] text-sm font-semibold text-white hover:bg-[#3B0F70]"
+                  >
+                    {language === 'am' ? 'አስቀምጥ' : 'Save Owner'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200/80 px-4">
+                  <div className="flex items-center justify-between gap-2 py-3.5 text-sm">
+                    <span className="text-slate-500">{t.accountHolder}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-slate-900">
+                        {language === 'am' ? account.holderNameAm : ownerName}
+                      </span>
+                      {onUpdateAccount && (
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingOwner(true)}
+                          aria-label={language === 'am' ? 'የሂሳብ ባለቤት አርትዕ' : 'Edit account owner'}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#4A148C]/25 bg-[#4A148C]/6 px-2 py-1 text-xs font-semibold text-[#4A148C] hover:bg-[#4A148C]/12"
+                        >
+                          <Pencil className="h-3 w-3" />
+                          <span>{language === 'am' ? 'አርትዕ' : 'Edit'}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between py-3.5 text-sm">
+                    <span className="text-slate-500">{t.accountNumber}</span>
+                    <span className="font-mono-nums font-semibold text-slate-900">{account.fullNumber}</span>
+                  </div>
+                  <div className="flex items-center justify-between py-3.5 text-sm">
+                    <span className="text-slate-500">IBAN</span>
+                    <span className="font-mono-nums text-xs font-medium text-slate-800">{account.iban}</span>
+                  </div>
+                  <div className="flex items-center justify-between py-3.5 text-sm">
+                    <span className="text-slate-500">{t.branchName}</span>
+                    <span className="text-right font-medium text-slate-800">
+                      {language === 'am' ? account.branchAm : account.branch}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between py-3.5 text-sm">
+                    <span className="text-slate-500">{t.interestRate}</span>
+                    <span className="font-mono-nums font-semibold text-emerald-700">{account.interestRate}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {onUpdateAccount && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingOwner(true)}
+                      className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#4A148C]/30 bg-[#4A148C]/8 px-4 text-sm font-semibold text-[#4A148C] transition-colors hover:bg-[#4A148C]/15"
+                    >
+                      <Pencil className="h-4 w-4" />
+                      <span>{language === 'am' ? 'ባለቤት አርትዕ' : 'Edit Owner'}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleCopyAccount}
+                    className={`flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#4A148C] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#3B0F70] ${
+                      onUpdateAccount ? '' : 'col-span-2'
+                    }`}
+                  >
+                    {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                    <span>{copied ? t.copied : t.copyNumber}</span>
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -882,26 +1019,17 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
 
           const fromLabel =
             tx.direction === 'debit'
-              ? `Webalem Tasfaye (${account.fullNumber})`
+              ? `${ownerName} (${account.fullNumber})`
               : `${tx.counterparty} (${tx.accountOrPhone})`;
           const toLabel =
             tx.direction === 'debit'
               ? `${tx.counterparty} (${tx.accountOrPhone})`
-              : `Webalem Tasfaye (${account.fullNumber})`;
+              : `${ownerName} (${account.fullNumber})`;
 
-          const qrTransferPayload = [
-            `CBE TRANSFER`,
-            `Status: Transferred`,
-            `Transaction ID: ${tx.reference} (Transferred)`,
-            `From: ${fromLabel}`,
-            `To: ${toLabel}`,
-            `Transferred: ETB ${tx.amountEtb.toFixed(2)}`,
-            `Total: ETB ${totalAmount.toFixed(2)}`,
-            `Date: ${tx.timestamp}`,
-          ].join('\n');
+          const qrTransferPayload = `https://apps.cbe.com.et:100/?id=${tx.reference}${senderTail}`;
 
           const smsRecipientName =
-            tx.direction === 'debit' ? tx.counterparty : 'Webalem Tasfaye';
+            tx.direction === 'debit' ? tx.counterparty : ownerName;
           const cleanedReceiptBal = receiptSmsBalance.replace(/,/g, '').trim();
           const parsedReceiptBalance = Number(cleanedReceiptBal);
           const effectiveSmsBalance =
@@ -935,23 +1063,38 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
 
           const summaryPlainText =
             tx.direction === 'debit'
-              ? `ETB ${tx.amountEtb.toFixed(2)} has been debited from Webalem Tasfaye ETB-${senderTail} for ${tx.counterparty} ETB-${recipientDigits} on ${tx.timestamp} with transaction ID: ${tx.reference}. Reason: ${reasonText} Total Amount Debited: ETB${totalAmount.toFixed(2)} with Service Charge of ETB${fees.serviceCharge.toFixed(2)}, VAT (15%) of ETB${fees.vat.toFixed(2)} and Disaster Recovery (5%) of ETB${fees.disasterRecovery.toFixed(2)}.`
-              : `ETB ${tx.amountEtb.toFixed(2)} has been credited to Webalem Tasfaye ETB-${senderTail} from ${tx.counterparty} on ${tx.timestamp} with transaction ID: ${tx.reference}. Reason: ${reasonText} Total Amount Credited: ETB${tx.amountEtb.toFixed(2)}.`;
+              ? `ETB ${tx.amountEtb.toFixed(2)} has been debited from ${ownerName} ETB-${senderTail} for ${tx.counterparty} ETB-${recipientDigits} on ${tx.timestamp} with transaction ID: ${tx.reference}. Reason: ${reasonText} Total Amount Debited: ETB${totalAmount.toFixed(2)} with Service Charge of ETB${fees.serviceCharge.toFixed(2)}, VAT (15%) of ETB${fees.vat.toFixed(2)} and Disaster Recovery (5%) of ETB${fees.disasterRecovery.toFixed(2)}.`
+              : `ETB ${tx.amountEtb.toFixed(2)} has been credited to ${ownerName} ETB-${senderTail} from ${tx.counterparty} on ${tx.timestamp} with transaction ID: ${tx.reference}. Reason: ${reasonText} Total Amount Credited: ETB${tx.amountEtb.toFixed(2)}.`;
 
           return (
             <div className="min-h-full bg-white flex flex-col">
               {/* Purple Receipt Top Bar */}
               <div className="bg-[#7B1FA2] px-4 pt-3 pb-2 text-white shrink-0">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
-                      <ShieldCheck className="h-5 w-5 text-white" />
-                    </div>
+                  <div className="flex items-center gap-3">
+                    <svg
+                      viewBox="0 0 36 42"
+                      className="h-8 w-7 shrink-0"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M18 2 33 8.5V20c0 9.8-6.4 16.5-15 20C9.4 36.5 3 29.8 3 20V8.5L18 2Z"
+                        fill="#FFFFFF"
+                      />
+                      <path
+                        d="M11.5 21.5 16 26l9-10"
+                        stroke="#7B1FA2"
+                        strokeWidth="3.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                     <div>
-                      <h2 className="text-lg font-bold leading-tight text-white">
+                      <h2 className="text-[19px] font-semibold leading-tight text-white">
                         {language === 'am' ? 'እናመሰግናለን' : 'Thank you'}
                       </h2>
-                      <p className="text-[11px] font-medium text-white/90">
+                      <p className="text-xs font-normal text-white/95">
                         {language === 'am' ? 'ተሳክቷል' : 'Success'}
                       </p>
                     </div>
@@ -972,84 +1115,84 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
               </div>
 
               {/* Purple Backing Behind Overlapping Checkmark */}
-              <div aria-hidden="true" className="relative z-10 h-8 bg-[#7B1FA2] shrink-0" />
+              <div aria-hidden="true" className="relative z-10 h-7 bg-[#7B1FA2] shrink-0" />
 
               {/* White Curved Sheet Overlapping Purple Header (Fits single screen with no downward scroll) */}
-              <div className="relative z-20 -mt-5 flex-1 rounded-t-[28px] bg-white px-4 pb-3 pt-10 sm:px-5">
+              <div className="relative z-20 -mt-5 flex-1 rounded-t-[30px] bg-white px-4 pb-3 pt-10 sm:px-5">
                 {/* Overlapping Purple Circle Checkmark */}
                 <div className="absolute -top-9 left-1/2 flex h-[70px] w-[70px] -translate-x-1/2 items-center justify-center rounded-full border-[4px] border-white bg-[#7B1FA2] shadow-md">
                   <Check className="h-8 w-8 stroke-[3.5] text-white" />
                 </div>
 
-                <p className="text-center text-[13.5px] sm:text-sm font-medium text-slate-900">
+                <p className="text-center text-[14px] font-normal text-[#1D1B20]">
                   {language === 'am'
                     ? 'ግብይቱ በተሳካ ሁኔታ ተጠናቋል!'
                     : 'Transaction Completed Successfully!'}
                 </p>
 
                 {/* Transaction Summary Card */}
-                <div className="mt-2 rounded-2xl border border-slate-200/80 bg-[#F2F2F2] px-4 py-3 shadow-sm">
-                  <p className="text-[13px] font-normal text-[#9E9E9E]">
+                <div className="mt-2.5 rounded-[18px] bg-[#F2F2F2] px-4 py-3.5 shadow-sm">
+                  <p className="text-[14px] font-normal text-[#9E9E9E]">
                     {language === 'am' ? 'የግብይት ማጠቃለያ' : 'Transaction Summary'}
                   </p>
 
                   {tx.direction === 'debit' ? (
-                    <p className="mt-1.5 text-[15px] leading-[1.42] text-black">
+                    <p className="mt-1.5 text-[15.5px] leading-[1.43] text-black">
                       ETB{' '}
                       <span className="font-bold text-black">
                         {tx.amountEtb.toFixed(2)}
                       </span>{' '}
                       has been debited from{' '}
-                      <span className="font-bold text-black">Webalem Tasfaye</span>{' '}
+                      <span className="font-bold text-black">{ownerName}</span>{' '}
                       ETB-{senderTail} for{' '}
                       <span className="font-bold text-black">{tx.counterparty}</span>{' '}
                       ETB-{recipientDigits} on{' '}
                       <span className="font-bold text-black">{tx.timestamp}</span> with
                       transaction ID:{' '}
-                      <span className="font-bold text-black">{tx.reference}.</span>{' '}
+                      <span className="font-bold text-black">{tx.reference}</span>.{' '}
                       Reason: {reasonText} Total Amount Debited: ETB{totalAmount.toFixed(2)} with
                       Service Charge of ETB{fees.serviceCharge.toFixed(2)}, VAT (15%) of ETB
                       {fees.vat.toFixed(2)} and Disaster Recovery (5%) of ETB
                       {fees.disasterRecovery.toFixed(2)}.
                     </p>
                   ) : (
-                    <p className="mt-1.5 text-[15px] leading-[1.42] text-black">
+                    <p className="mt-1.5 text-[15.5px] leading-[1.43] text-black">
                       ETB{' '}
                       <span className="font-bold text-black">
                         {tx.amountEtb.toFixed(2)}
                       </span>{' '}
                       has been credited to{' '}
-                      <span className="font-bold text-black">Webalem Tasfaye</span>{' '}
+                      <span className="font-bold text-black">{ownerName}</span>{' '}
                       ETB-{senderTail} from{' '}
                       <span className="font-bold text-black">{tx.counterparty}</span> on{' '}
                       <span className="font-bold text-black">{tx.timestamp}</span> with
                       transaction ID:{' '}
-                      <span className="font-bold text-black">{tx.reference}.</span>{' '}
+                      <span className="font-bold text-black">{tx.reference}</span>.{' '}
                       Reason: {reasonText} Total Amount Credited: ETB{tx.amountEtb.toFixed(2)}.
                     </p>
                   )}
 
-                  {/* Centered Scannable Receipt QR Code (Encodes From -> To Accounts) */}
-                  <div className="mt-2.5 flex flex-col items-center">
+                  {/* Centered Scannable Receipt QR Code (Encodes CBE Verification URL) */}
+                  <div className="mt-3 flex flex-col items-center">
                     <button
                       type="button"
                       onClick={() => setShowQrData((prev) => !prev)}
                       title="Tap to view QR transfer accounts"
                       className="rounded-xl border-[1.5px] border-[#7F7F7F] bg-white p-1 transition-transform hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-[#7B1FA2]"
                     >
-                      <QrMatrix payload={qrTransferPayload} size={120} />
+                      <QrMatrix payload={qrTransferPayload} size={118} />
                     </button>
 
                     {/* Commercial Bank of Ethiopia Golden Emblem directly under QR code */}
-                    <div className="mt-2 flex items-center justify-center gap-2.5">
-                      <CbeLogo size={44} className="shrink-0" />
+                    <div className="mt-2.5 flex w-full items-center justify-start gap-3 pl-2">
+                      <CbeLogo size={42} className="shrink-0" />
                       <div>
-                        <p className="text-[13px] font-bold text-slate-700 leading-tight">
+                        <p className="text-[13px] font-bold text-[#424242] leading-tight">
                           {language === 'am'
                             ? 'የኢትዮጵያ ንግድ ባንክ'
                             : 'Commercial Bank of Ethiopia'}
                         </p>
-                        <p className="text-[11px] text-slate-500 leading-tight">
+                        <p className="text-[11px] text-[#616161] leading-tight">
                           {language === 'am'
                             ? 'ሁልጊዜ የሚታመኑበት ባንክ!'
                             : 'The bank you can always rely on!'}
