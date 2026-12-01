@@ -395,9 +395,9 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
 
       const normalFont = '400 47px Roboto, "Plus Jakarta Sans", Arial, sans-serif';
       const boldFont = '700 47px Roboto, "Plus Jakarta Sans", Arial, sans-serif';
-      const cardX = 52;
+      const cardX = 57;
       const cardY = 635;
-      const cardWidth = 975;
+      const cardWidth = 966;
       const textX = 102;
       const maxTextWidth = 840;
       const lineHeight = 67;
@@ -442,8 +442,8 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
       const textStartY = 800;
       const textEndY = textStartY + Math.max(lines.length - 1, 0) * lineHeight;
       const qrBoxSize = 380;
-      const qrY = Math.max(textEndY + 34, 1358);
-      const cardHeight = Math.max(qrY + qrBoxSize + 172 - cardY, 1280);
+      const qrY = Math.max(textEndY + 26, 1362);
+      const cardHeight = Math.max(qrY + qrBoxSize + 179 - cardY, 1286);
 
       // Soft shadowed Gray Summary Card (#F2F2F2 matching reference)
       ctx.save();
@@ -507,10 +507,10 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
 
       const brandTitle = 'Commercial Bank of Ethiopia';
       const brandSub = 'The bank you can always rely on!';
-      const footerY = qrY + qrBoxSize + 24;
+      const footerY = qrY + qrBoxSize + 16;
 
       if (logoLoaded) {
-        ctx.drawImage(logoImg, 128, footerY, 108, 108);
+        ctx.drawImage(logoImg, 129, footerY, 108, 108);
       }
 
       const brandTextX = logoLoaded ? 270 : 128;
@@ -1069,7 +1069,7 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
           return (
             <div className="min-h-full bg-white flex flex-col">
               {/* Purple Receipt Top Bar */}
-              <div className="bg-[#7B1FA2] px-4 pt-3 pb-2 text-white shrink-0">
+              <div className="bg-[#7B1FA2] px-5 pt-5 pb-3 text-white shrink-0">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <svg
@@ -1091,10 +1091,10 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
                       />
                     </svg>
                     <div>
-                      <h2 className="text-[19px] font-semibold leading-tight text-white">
+                      <h2 className="text-[20px] font-semibold leading-tight text-white">
                         {language === 'am' ? 'እናመሰግናለን' : 'Thank you'}
                       </h2>
-                      <p className="text-xs font-normal text-white/95">
+                      <p className="text-[12.5px] font-normal text-white/95">
                         {language === 'am' ? 'ተሳክቷል' : 'Success'}
                       </p>
                     </div>
@@ -1115,29 +1115,29 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
               </div>
 
               {/* Purple Backing Behind Overlapping Checkmark */}
-              <div aria-hidden="true" className="relative z-10 h-7 bg-[#7B1FA2] shrink-0" />
+              <div aria-hidden="true" className="relative z-10 h-11 bg-[#7B1FA2] shrink-0" />
 
               {/* White Curved Sheet Overlapping Purple Header (Fits single screen with no downward scroll) */}
-              <div className="relative z-20 -mt-5 flex-1 rounded-t-[30px] bg-white px-4 pb-3 pt-10 sm:px-5">
+              <div className="relative z-20 -mt-6 flex-1 rounded-t-[34px] bg-white px-5 pb-3 pt-12">
                 {/* Overlapping Purple Circle Checkmark */}
-                <div className="absolute -top-9 left-1/2 flex h-[70px] w-[70px] -translate-x-1/2 items-center justify-center rounded-full border-[4px] border-white bg-[#7B1FA2] shadow-md">
-                  <Check className="h-8 w-8 stroke-[3.5] text-white" />
+                <div className="absolute -top-[42px] left-1/2 flex h-[84px] w-[84px] -translate-x-1/2 items-center justify-center rounded-full border-[4.5px] border-white bg-[#7B1FA2] shadow-md">
+                  <Check className="h-10 w-10 stroke-[3.5] text-white" />
                 </div>
 
-                <p className="text-center text-[14px] font-normal text-[#1D1B20]">
+                <p className="text-center text-[15px] font-normal text-[#1D1B20]">
                   {language === 'am'
                     ? 'ግብይቱ በተሳካ ሁኔታ ተጠናቋል!'
                     : 'Transaction Completed Successfully!'}
                 </p>
 
                 {/* Transaction Summary Card */}
-                <div className="mt-2.5 rounded-[18px] bg-[#F2F2F2] px-4 py-3.5 shadow-sm">
-                  <p className="text-[14px] font-normal text-[#9E9E9E]">
+                <div className="mt-2.5 rounded-[16px] bg-[#F2F2F2] px-4 py-3.5 shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
+                  <p className="text-[15px] font-normal text-[#9E9E9E]">
                     {language === 'am' ? 'የግብይት ማጠቃለያ' : 'Transaction Summary'}
                   </p>
 
                   {tx.direction === 'debit' ? (
-                    <p className="mt-1.5 text-[15.5px] leading-[1.43] text-black">
+                    <p className="mt-1.5 text-[16px] leading-[1.43] text-black">
                       ETB{' '}
                       <span className="font-bold text-black">
                         {tx.amountEtb.toFixed(2)}
@@ -1156,7 +1156,7 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
                       {fees.disasterRecovery.toFixed(2)}.
                     </p>
                   ) : (
-                    <p className="mt-1.5 text-[15.5px] leading-[1.43] text-black">
+                    <p className="mt-1.5 text-[16px] leading-[1.43] text-black">
                       ETB{' '}
                       <span className="font-bold text-black">
                         {tx.amountEtb.toFixed(2)}
@@ -1178,21 +1178,21 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
                       type="button"
                       onClick={() => setShowQrData((prev) => !prev)}
                       title="Tap to view QR transfer accounts"
-                      className="rounded-xl border-[1.5px] border-[#7F7F7F] bg-white p-1 transition-transform hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-[#7B1FA2]"
+                      className="rounded-[13px] border-[1.5px] border-[#7F7F7F] bg-white p-1.5 transition-transform hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-[#7B1FA2]"
                     >
-                      <QrMatrix payload={qrTransferPayload} size={118} />
+                      <QrMatrix payload={qrTransferPayload} size={124} />
                     </button>
 
                     {/* Commercial Bank of Ethiopia Golden Emblem directly under QR code */}
                     <div className="mt-2.5 flex w-full items-center justify-start gap-3 pl-2">
-                      <CbeLogo size={42} className="shrink-0" />
+                      <CbeLogo size={40} className="shrink-0" />
                       <div>
-                        <p className="text-[13px] font-bold text-[#424242] leading-tight">
+                        <p className="text-[13.5px] font-bold text-[#424242] leading-tight">
                           {language === 'am'
                             ? 'የኢትዮጵያ ንግድ ባንክ'
                             : 'Commercial Bank of Ethiopia'}
                         </p>
-                        <p className="text-[11px] text-[#616161] leading-tight">
+                        <p className="text-[11.5px] text-[#616161] leading-tight">
                           {language === 'am'
                             ? 'ሁልጊዜ የሚታመኑበት ባንክ!'
                             : 'The bank you can always rely on!'}
